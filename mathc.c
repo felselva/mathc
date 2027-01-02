@@ -2664,19 +2664,19 @@ mfloat_t mat4_determinant(mfloat_t *m0)
 	mfloat_t m24 = m0[13];
 	mfloat_t m34 = m0[14];
 	mfloat_t m44 = m0[15];
-	mfloat_t determinant = m14 * m23 * m32 * m41 - m13 * m24 * m32 * m41
-		- m14 * m22 * m33 * m41 + m12 * m24 * m33 * m41
-		+ m13 * m22 * m34 * m41 - m12 * m23 * m34 * m41
-		- m14 * m23 * m31 * m42 + m13 * m24 * m31 * m42
-		+ m14 * m21 * m33 * m42 - m11 * m24 * m33 * m42
-		- m13 * m21 * m34 * m42 + m11 * m23 * m34 * m42
-		+ m14 * m22 * m31 * m43 - m12 * m24 * m31 * m43
-		- m14 * m21 * m32 * m43 + m11 * m24 * m32 * m43
-		+ m12 * m21 * m34 * m43 - m11 * m22 * m34 * m43
-		- m13 * m22 * m31 * m44 + m12 * m23 * m31 * m44
-		+ m13 * m21 * m32 * m44 - m11 * m23 * m32 * m44
-		- m12 * m21 * m33 * m44 + m11 * m22 * m33 * m44;
-	return determinant;
+	mfloat_t s0 = m11 * m22 - m12 * m21;
+	mfloat_t s1 = m11 * m32 - m12 * m31;
+	mfloat_t s2 = m11 * m42 - m12 * m41;
+	mfloat_t s3 = m21 * m32 - m22 * m31;
+	mfloat_t s4 = m21 * m42 - m22 * m41;
+	mfloat_t s5 = m31 * m42 - m32 * m41;
+	mfloat_t c0 = m13 * m24 - m14 * m23;
+	mfloat_t c1 = m13 * m34 - m14 * m33;
+	mfloat_t c2 = m13 * m44 - m14 * m43;
+	mfloat_t c3 = m23 * m34 - m24 * m33;
+	mfloat_t c4 = m23 * m44 - m24 * m43;
+	mfloat_t c5 = m33 * m44 - m34 * m43;
+	return (s0 * c5 - s1 * c4 + s2 * c3) + (s3 * c2 - s4 * c1 + s5 * c0);
 }
 
 mfloat_t *mat4_assign(mfloat_t *result, mfloat_t *m0)
@@ -2761,184 +2761,50 @@ mfloat_t *mat4_transpose(mfloat_t *result, mfloat_t *m0)
 
 mfloat_t *mat4_cofactor(mfloat_t *result, mfloat_t *m0)
 {
-	mfloat_t cofactor[MAT4_SIZE];
-	mfloat_t minor[MAT3_SIZE];
-	minor[0] = m0[5];
-	minor[1] = m0[6];
-	minor[2] = m0[7];
-	minor[3] = m0[9];
-	minor[4] = m0[10];
-	minor[5] = m0[11];
-	minor[6] = m0[13];
-	minor[7] = m0[14];
-	minor[8] = m0[15];
-	cofactor[0] = mat3_determinant(minor);
-	minor[0] = m0[4];
-	minor[1] = m0[6];
-	minor[2] = m0[7];
-	minor[3] = m0[8];
-	minor[4] = m0[10];
-	minor[5] = m0[11];
-	minor[6] = m0[12];
-	minor[7] = m0[14];
-	minor[8] = m0[15];
-	cofactor[1] = -mat3_determinant(minor);
-	minor[0] = m0[4];
-	minor[1] = m0[5];
-	minor[2] = m0[7];
-	minor[3] = m0[8];
-	minor[4] = m0[9];
-	minor[5] = m0[11];
-	minor[6] = m0[12];
-	minor[7] = m0[13];
-	minor[8] = m0[15];
-	cofactor[2] = mat3_determinant(minor);
-	minor[0] = m0[4];
-	minor[1] = m0[5];
-	minor[2] = m0[6];
-	minor[3] = m0[8];
-	minor[4] = m0[9];
-	minor[5] = m0[10];
-	minor[6] = m0[12];
-	minor[7] = m0[13];
-	minor[8] = m0[14];
-	cofactor[3] = -mat3_determinant(minor);
-	minor[0] = m0[1];
-	minor[1] = m0[2];
-	minor[2] = m0[3];
-	minor[3] = m0[9];
-	minor[4] = m0[10];
-	minor[5] = m0[11];
-	minor[6] = m0[13];
-	minor[7] = m0[14];
-	minor[8] = m0[15];
-	cofactor[4] = -mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[2];
-	minor[2] = m0[3];
-	minor[3] = m0[8];
-	minor[4] = m0[10];
-	minor[5] = m0[11];
-	minor[6] = m0[12];
-	minor[7] = m0[14];
-	minor[8] = m0[15];
-	cofactor[5] = mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[1];
-	minor[2] = m0[3];
-	minor[3] = m0[8];
-	minor[4] = m0[9];
-	minor[5] = m0[11];
-	minor[6] = m0[12];
-	minor[7] = m0[13];
-	minor[8] = m0[15];
-	cofactor[6] = -mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[1];
-	minor[2] = m0[2];
-	minor[3] = m0[8];
-	minor[4] = m0[9];
-	minor[5] = m0[10];
-	minor[6] = m0[12];
-	minor[7] = m0[13];
-	minor[8] = m0[14];
-	cofactor[7] = mat3_determinant(minor);
-	minor[0] = m0[1];
-	minor[1] = m0[2];
-	minor[2] = m0[3];
-	minor[3] = m0[5];
-	minor[4] = m0[6];
-	minor[5] = m0[7];
-	minor[6] = m0[13];
-	minor[7] = m0[14];
-	minor[8] = m0[15];
-	cofactor[8] = mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[2];
-	minor[2] = m0[3];
-	minor[3] = m0[4];
-	minor[4] = m0[6];
-	minor[5] = m0[7];
-	minor[6] = m0[12];
-	minor[7] = m0[14];
-	minor[8] = m0[15];
-	cofactor[9] = -mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[1];
-	minor[2] = m0[3];
-	minor[3] = m0[4];
-	minor[4] = m0[5];
-	minor[5] = m0[7];
-	minor[6] = m0[12];
-	minor[7] = m0[13];
-	minor[8] = m0[15];
-	cofactor[10] = mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[1];
-	minor[2] = m0[2];
-	minor[3] = m0[4];
-	minor[4] = m0[5];
-	minor[5] = m0[6];
-	minor[6] = m0[12];
-	minor[7] = m0[13];
-	minor[8] = m0[14];
-	cofactor[11] = -mat3_determinant(minor);
-	minor[0] = m0[1];
-	minor[1] = m0[2];
-	minor[2] = m0[3];
-	minor[3] = m0[5];
-	minor[4] = m0[6];
-	minor[5] = m0[7];
-	minor[6] = m0[9];
-	minor[7] = m0[10];
-	minor[8] = m0[11];
-	cofactor[12] = -mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[2];
-	minor[2] = m0[3];
-	minor[3] = m0[4];
-	minor[4] = m0[6];
-	minor[5] = m0[7];
-	minor[6] = m0[8];
-	minor[7] = m0[10];
-	minor[8] = m0[11];
-	cofactor[13] = mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[1];
-	minor[2] = m0[3];
-	minor[3] = m0[4];
-	minor[4] = m0[5];
-	minor[5] = m0[7];
-	minor[6] = m0[8];
-	minor[7] = m0[9];
-	minor[8] = m0[11];
-	cofactor[14] = -mat3_determinant(minor);
-	minor[0] = m0[0];
-	minor[1] = m0[1];
-	minor[2] = m0[2];
-	minor[3] = m0[4];
-	minor[4] = m0[5];
-	minor[5] = m0[6];
-	minor[6] = m0[8];
-	minor[7] = m0[9];
-	minor[8] = m0[10];
-	cofactor[15] = mat3_determinant(minor);
-	result[0] = cofactor[0];
-	result[1] = cofactor[1];
-	result[2] = cofactor[2];
-	result[3] = cofactor[3];
-	result[4] = cofactor[4];
-	result[5] = cofactor[5];
-	result[6] = cofactor[6];
-	result[7] = cofactor[7];
-	result[8] = cofactor[8];
-	result[9] = cofactor[9];
-	result[10] = cofactor[10];
-	result[11] = cofactor[11];
-	result[12] = cofactor[12];
-	result[13] = cofactor[13];
-	result[14] = cofactor[14];
-	result[15] = cofactor[15];
+	mfloat_t m11 = m0[0];
+	mfloat_t m21 = m0[1];
+	mfloat_t m31 = m0[2];
+	mfloat_t m41 = m0[3];
+	mfloat_t m12 = m0[4];
+	mfloat_t m22 = m0[5];
+	mfloat_t m32 = m0[6];
+	mfloat_t m42 = m0[7];
+	mfloat_t m13 = m0[8];
+	mfloat_t m23 = m0[9];
+	mfloat_t m33 = m0[10];
+	mfloat_t m43 = m0[11];
+	mfloat_t m14 = m0[12];
+	mfloat_t m24 = m0[13];
+	mfloat_t m34 = m0[14];
+	mfloat_t m44 = m0[15];
+	mfloat_t s0 = m11 * m22 - m12 * m21;
+	mfloat_t s1 = m11 * m32 - m12 * m31;
+	mfloat_t s2 = m11 * m42 - m12 * m41;
+	mfloat_t s3 = m21 * m32 - m22 * m31;
+	mfloat_t s4 = m21 * m42 - m22 * m41;
+	mfloat_t s5 = m31 * m42 - m32 * m41;
+	mfloat_t c0 = m13 * m24 - m14 * m23;
+	mfloat_t c1 = m13 * m34 - m14 * m33;
+	mfloat_t c2 = m13 * m44 - m14 * m43;
+	mfloat_t c3 = m23 * m34 - m24 * m33;
+	mfloat_t c4 = m23 * m44 - m24 * m43;
+	mfloat_t c5 = m33 * m44 - m34 * m43;
+	result[0] = m22 * c5 - m32 * c4 + m42 * c3;
+	result[1] = -m12 * c5 + m32 * c2 - m42 * c1;
+	result[2] = m12 * c4 - m22 * c2 + m42 * c0;
+	result[3] = -m12 * c3 + m22 * c1 - m32 * c0;
+	result[4] = -m21 * c5 + m31 * c4 - m41 * c3;
+	result[5] = m11 * c5 - m31 * c2 + m41 * c1;
+	result[6] = -m11 * c4 + m21 * c2 - m41 * c0;
+	result[7] = m11 * c3 - m21 * c1 + m31 * c0;
+	result[8] = m24 * s5 - m34 * s4 + m44 * s3;
+	result[9] = -m14 * s5 + m34 * s2 - m44 * s1;
+	result[10] = m14 * s4 - m24 * s2 + m44 * s0;
+	result[11] = -m14 * s3 + m24 * s1 - m34 * s0;
+	result[12] = -m23 * s5 + m33 * s4 - m43 * s3;
+	result[13] = m13 * s5 - m33 * s2 + m43 * s1;
+	result[14] = -m13 * s4 + m23 * s2 - m43 * s0;
+	result[15] = m13 * s3 - m23 * s1 + m33 * s0;
 	return result;
 }
 
@@ -3185,8 +3051,6 @@ mfloat_t *mat4_multiply_f(mfloat_t *result, mfloat_t *m0, mfloat_t f)
 
 mfloat_t *mat4_inverse(mfloat_t *result, mfloat_t *m0)
 {
-	mfloat_t inverse[MAT4_SIZE];
-	mfloat_t inverted_determinant;
 	mfloat_t m11 = m0[0];
 	mfloat_t m21 = m0[1];
 	mfloat_t m31 = m0[2];
@@ -3203,119 +3067,36 @@ mfloat_t *mat4_inverse(mfloat_t *result, mfloat_t *m0)
 	mfloat_t m24 = m0[13];
 	mfloat_t m34 = m0[14];
 	mfloat_t m44 = m0[15];
-	inverse[0] = m22 * m33 * m44
-		- m22 * m43 * m34
-		- m23 * m32 * m44
-		+ m23 * m42 * m34
-		+ m24 * m32 * m43
-		- m24 * m42 * m33;
-	inverse[4] = -m12 * m33 * m44
-		+ m12 * m43 * m34
-		+ m13 * m32 * m44
-		- m13 * m42 * m34
-		- m14 * m32 * m43
-		+ m14 * m42 * m33;
-	inverse[8] = m12 * m23 * m44
-		- m12 * m43 * m24
-		- m13 * m22 * m44
-		+ m13 * m42 * m24
-		+ m14 * m22 * m43
-		- m14 * m42 * m23;
-	inverse[12] = -m12 * m23 * m34
-		+ m12 * m33 * m24
-		+ m13 * m22 * m34
-		- m13 * m32 * m24
-		- m14 * m22 * m33
-		+ m14 * m32 * m23;
-	inverse[1] = -m21 * m33 * m44
-		+ m21 * m43 * m34
-		+ m23 * m31 * m44
-		- m23 * m41 * m34
-		- m24 * m31 * m43
-		+ m24 * m41 * m33;
-	inverse[5] =m11 * m33 * m44
-		-m11 * m43 * m34
-		- m13 * m31 * m44
-		+ m13 * m41 * m34
-		+ m14 * m31 * m43
-		- m14 * m41 * m33;
-	inverse[9] = -m11 * m23 * m44
-		+m11 * m43 * m24
-		+ m13 * m21 * m44
-		- m13 * m41 * m24
-		- m14 * m21 * m43
-		+ m14 * m41 * m23;
-	inverse[13] =m11 * m23 * m34
-		-m11 * m33 * m24
-		- m13 * m21 * m34
-		+ m13 * m31 * m24
-		+ m14 * m21 * m33
-		- m14 * m31 * m23;
-	inverse[2] = m21 * m32 * m44
-		- m21 * m42 * m34
-		- m22 * m31 * m44
-		+ m22 * m41 * m34
-		+ m24 * m31 * m42
-		- m24 * m41 * m32;
-	inverse[6] = -m11 * m32 * m44
-		+m11 * m42 * m34
-		+ m12 * m31 * m44
-		- m12 * m41 * m34
-		- m14 * m31 * m42
-		+ m14 * m41 * m32;
-	inverse[10] =m11 * m22 * m44
-		-m11 * m42 * m24
-		- m12 * m21 * m44
-		+ m12 * m41 * m24
-		+ m14 * m21 * m42
-		- m14 * m41 * m22;
-	inverse[14] = -m11 * m22 * m34
-		+m11 * m32 * m24
-		+ m12 * m21 * m34
-		- m12 * m31 * m24
-		- m14 * m21 * m32
-		+ m14 * m31 * m22;
-	inverse[3] = -m21 * m32 * m43
-		+ m21 * m42 * m33
-		+ m22 * m31 * m43
-		- m22 * m41 * m33
-		- m23 * m31 * m42
-		+ m23 * m41 * m32;
-	inverse[7] =m11 * m32 * m43
-		-m11 * m42 * m33
-		- m12 * m31 * m43
-		+ m12 * m41 * m33
-		+ m13 * m31 * m42
-		- m13 * m41 * m32;
-	inverse[11] = -m11 * m22 * m43
-		+m11 * m42 * m23
-		+ m12 * m21 * m43
-		- m12 * m41 * m23
-		- m13 * m21 * m42
-		+ m13 * m41 * m22;
-	inverse[15] =m11 * m22 * m33
-		-m11 * m32 * m23
-		- m12 * m21 * m33
-		+ m12 * m31 * m23
-		+ m13 * m21 * m32
-		- m13 * m31 * m22;
-	inverted_determinant = MFLOAT_C(1.0) / (m11 * inverse[0] + m21 * inverse[4] + m31 * inverse[8] + m41 * inverse[12]);
-	result[0] = inverse[0] * inverted_determinant;
-	result[1] = inverse[1] * inverted_determinant;
-	result[2] = inverse[2] * inverted_determinant;
-	result[3] = inverse[3] * inverted_determinant;
-	result[4] = inverse[4] * inverted_determinant;
-	result[5] = inverse[5] * inverted_determinant;
-	result[6] = inverse[6] * inverted_determinant;
-	result[7] = inverse[7] * inverted_determinant;
-	result[8] = inverse[8] * inverted_determinant;
-	result[9] = inverse[9] * inverted_determinant;
-	result[10] = inverse[10] * inverted_determinant;
-	result[11] = inverse[11] * inverted_determinant;
-	result[12] = inverse[12] * inverted_determinant;
-	result[13] = inverse[13] * inverted_determinant;
-	result[14] = inverse[14] * inverted_determinant;
-	result[15] = inverse[15] * inverted_determinant;
+	mfloat_t s0 = m11 * m22 - m12 * m21;
+	mfloat_t s1 = m11 * m32 - m12 * m31;
+	mfloat_t s2 = m11 * m42 - m12 * m41;
+	mfloat_t s3 = m21 * m32 - m22 * m31;
+	mfloat_t s4 = m21 * m42 - m22 * m41;
+	mfloat_t s5 = m31 * m42 - m32 * m41;
+	mfloat_t c0 = m13 * m24 - m14 * m23;
+	mfloat_t c1 = m13 * m34 - m14 * m33;
+	mfloat_t c2 = m13 * m44 - m14 * m43;
+	mfloat_t c3 = m23 * m34 - m24 * m33;
+	mfloat_t c4 = m23 * m44 - m24 * m43;
+	mfloat_t c5 = m33 * m44 - m34 * m43;
+	mfloat_t inverted_determinant = MFLOAT_C(1.0) /
+		((s0 * c5 - s1 * c4 + s2 * c3) + (s3 * c2 - s4 * c1 + s5 * c0));
+	result[0] = (m22 * c5 - m32 * c4 + m42 * c3) * inverted_determinant;
+	result[1] = (-m21 * c5 + m31 * c4 - m41 * c3) * inverted_determinant;
+	result[2] = (m24 * s5 - m34 * s4 + m44 * s3) * inverted_determinant;
+	result[3] = (-m23 * s5 + m33 * s4 - m43 * s3) * inverted_determinant;
+	result[4] = (-m12 * c5 + m32 * c2 - m42 * c1) * inverted_determinant;
+	result[5] = (m11 * c5 - m31 * c2 + m41 * c1) * inverted_determinant;
+	result[6] = (-m14 * s5 + m34 * s2 - m44 * s1) * inverted_determinant;
+	result[7] = (m13 * s5 - m33 * s2 + m43 * s1) * inverted_determinant;
+	result[8] = (m12 * c4 - m22 * c2 + m42 * c0) * inverted_determinant;
+	result[9] = (-m11 * c4 + m21 * c2 - m41 * c0) * inverted_determinant;
+	result[10] = (m14 * s4 - m24 * s2 + m44 * s0) * inverted_determinant;
+	result[11] = (-m13 * s4 + m23 * s2 - m43 * s0) * inverted_determinant;
+	result[12] = (-m12 * c3 + m22 * c1 - m32 * c0) * inverted_determinant;
+	result[13] = (m11 * c3 - m21 * c1 + m31 * c0) * inverted_determinant;
+	result[14] = (-m14 * s3 + m24 * s1 - m34 * s0) * inverted_determinant;
+	result[15] = (m13 * s3 - m23 * s1 + m33 * s0) * inverted_determinant;
 	return result;
 }
 
